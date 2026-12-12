@@ -1,0 +1,26 @@
+# Secrets
+.env
+**/.env
+!.env.example
+
+# Node
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+npm-debug.log*
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Backups and temporary files
+backup/
+*.backup-*
+frontend/nexus-clean/
+
+# Build artifacts
+*.tsbuildinfo

@@ -1,81 +1,77 @@
-# AI Platform — Starter v0.1
+# NEXUS — AI Chat Platform
 
-A responsive AI chat starter: React + TypeScript + Vite frontend, FastAPI backend,
-SQLite-ready configuration, and a hybrid provider layer (Gemini, Ollama, OpenAI-compatible).
+NEXUS là ứng dụng chat AI chạy bằng React + Vite ở frontend và FastAPI ở backend.
 
-## Requirements
-- Windows 10/11 or macOS/Linux
-- Python 3.10+
-- Node.js 20+
-- Optional: Ollama for local models
-- Optional: Gemini API key (check current Google AI Studio availability and quotas)
+## Cấu trúc
 
-## 1. Start the backend (Windows PowerShell)
-```powershell
-cd backend
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-Copy-Item .env.example .env
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
+- `frontend/`: giao diện chat, lịch sử, dự án, thư viện, hồ sơ, bộ nhớ cục bộ, tùy chỉnh giao diện và Theme Store.
+- `backend/`: API chat và adapter cho MOCK, Gemini, Ollama, OpenAI-compatible.
 
-On macOS/Linux:
+## Yêu cầu
+
+- Node.js 18+ (khuyến nghị Node.js 20 LTS hoặc 22).
+- Python 3.10+.
+
+## Chạy trên Android/Termux
+
+Mở hai phiên Termux.
+
+### 1. Backend
+
 ```bash
-cd backend
-python3 -m venv .venv
+cd ~/projects/ai-platform-starter/backend
+python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-## 2. Start the frontend
-Open a second terminal:
+Nếu đã có `backend/.env`, giữ nguyên tệp đó. Nếu chưa có, sao chép `.env.example` thành `.env` rồi chỉnh `AI_PROVIDER` và khóa API phù hợp.
+
 ```bash
-cd frontend
+uvicorn app.main:app --host 0.0.0.0 --port 8001
+```
+
+Kiểm tra:
+
+```bash
+curl http://127.0.0.1:8001/api/health
+```
+
+### 2. Frontend
+
+```bash
+cd ~/projects/ai-platform-starter/frontend
 npm install
+```
+
+Nếu chưa có `frontend/.env`, tạo từ mẫu:
+
+```bash
+cp .env.example .env
+```
+
+Chạy giao diện:
+
+```bash
 npm run dev -- --host 0.0.0.0
 ```
-Open the URL printed by Vite, usually http://localhost:5173.
 
-## 3. Enable an AI provider
-Edit `backend/.env`.
+Mở `http://127.0.0.1:5173` trên cùng thiết bị.
 
-### Gemini
-Set `AI_PROVIDER=gemini` and `GEMINI_API_KEY=...`.
-The model name is configurable with `GEMINI_MODEL`. Check the provider's current model names,
-regional availability, and free quota before use.
+## Nhà cung cấp AI
 
-### Ollama (local)
-Install Ollama separately, download a model that fits your device, then set:
-`AI_PROVIDER=ollama`, `OLLAMA_MODEL=<your-installed-model>`.
-Default endpoint: `http://127.0.0.1:11434`.
+Trong `backend/.env`:
 
-### OpenAI-compatible endpoint
-Set `AI_PROVIDER=openai_compatible`, `OPENAI_BASE_URL`, `OPENAI_API_KEY`, and `OPENAI_MODEL`.
-This can connect to a compatible service you are authorized to use.
+- `AI_PROVIDER=mock`: kiểm tra giao diện và API, không gọi mô hình AI thật.
+- `AI_PROVIDER=gemini`: cần `GEMINI_API_KEY`.
+- `AI_PROVIDER=ollama`: cần Ollama đang chạy và có model tương ứng.
+- `AI_PROVIDER=openai_compatible`: cần `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL`.
 
-**Important:** Never put provider API keys in frontend files or commit `.env`.
+Sau khi sửa `.env`, khởi động lại backend.
 
-## 4. Phone testing on the same Wi-Fi
-1. Start backend with `--host 0.0.0.0`.
-2. Start Vite with `--host 0.0.0.0`.
-3. Find your laptop's LAN IPv4 address using `ipconfig`.
-4. On the phone, open `http://LAPTOP_IP:5173`.
-5. If Windows Firewall asks, allow access on your private network.
-6. Set `VITE_API_URL=http://LAPTOP_IP:8000` in `frontend/.env.local`, then restart Vite.
+## Ghi chú dữ liệu và giới hạn hiện tại
 
-Phone and laptop must be on the same trusted Wi-Fi. Do not expose the development server directly to the public internet.
-
-## Current scope
-Included: responsive chat UI, message sending, provider abstraction, basic health endpoint, environment-based configuration.
-Not yet included: login, persistent conversation history, file upload, image understanding, voice, web search, projects, memory, production deployment, Android packaging.
-
-## Roadmap
-1. Verify UI and backend run locally.
-2. Connect one provider and test real responses.
-3. Add streaming and SQLite conversation history.
-4. Add accounts, projects, file storage and permissions.
-5. Add safe tool execution, search, vision and voice.
-6. Package Android with Capacitor after the web app is stable.
+- Lịch sử chat, theme, hồ sơ, ghi chú bộ nhớ, danh sách dự án và danh sách tệp được lưu trong `localStorage` của trình duyệt hiện tại; chưa đồng bộ tài khoản/cloud.
+- Thư viện hiện chỉ lưu metadata (tên, loại, dung lượng) của tệp; chưa tải nội dung tệp lên backend hoặc gửi tệp vào mô hình AI.
+- Bộ nhớ hiện là ghi chú do người dùng tự quản lý; chưa được tự động chèn vào prompt.
+- Các dự án hiện là mục tổ chức cục bộ; chưa liên kết hội thoại vào dự án.
